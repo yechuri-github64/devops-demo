@@ -1,0 +1,9 @@
+# Keep the build context small and never send local junk/secrets to the builder.
+node_modules
+.next
+npm-debug.log*
+.env*
+.git
+Dockerfile*
+.dockerignore
+README*

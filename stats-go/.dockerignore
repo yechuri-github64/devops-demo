@@ -1,0 +1,8 @@
+stats-go
+*.test
+vendor/
+.git
+.env*
+Dockerfile*
+.dockerignore
+README*

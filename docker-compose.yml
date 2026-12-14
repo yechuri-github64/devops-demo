@@ -1,0 +1,161 @@
+# BookNook - the whole product in one file.  Start:  docker compose up -d --build
+#
+#   browser --> nginx :8088 --> frontend (Next.js)
+#                          \--> catalog-java --\
+#                          \--> orders-dotnet --+--> postgres
+#                          \--> insights-python (calls catalog-java + orders-dotnet)
+#                          \--> stats-go -----------> redis
+#
+# Only nginx publishes a port. Everything else is reachable only inside Docker networks.
+
+name: booknook
+
+# Two networks: "edge" for the public side, "backend" for services and data.
+# postgres and redis are ONLY on backend, so the frontend container can't even see them.
+networks:
+  edge:
+  backend:
+  net2:
+
+# Named volumes: data survives "docker compose down" (but NOT "down -v").
+volumes:
+  pgdata:
+  redisdata:
+
+# File-based secret: mounted inside containers as /run/secrets/db_password.
+# Never baked into an image, never visible in "docker inspect" env vars.
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-booknook}
+      POSTGRES_USER: ${POSTGRES_USER:-booknook}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password   # _FILE = read it from a file
+    secrets: [db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro   # runs once, on an empty volume
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-booknook}", "-d", "${POSTGRES_DB:-booknook}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: 256m }
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb"]
+    volumes:
+      - redisdata:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: 128m }
+    restart: unless-stopped
+
+  catalog-java:
+    build: ./catalog-java
+    image: booknook/catalog-java:1.0
+    environment:
+      DB_HOST: postgres          # the compose service name IS the hostname
+      DB_NAME: ${POSTGRES_DB:-booknook}
+      DB_USER: ${POSTGRES_USER:-booknook}
+      # password: Spring reads /run/secrets/db_password itself (configtree)
+    secrets: [db_password]
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 512m }
+    restart: unless-stopped
+
+  orders-dotnet:
+    build: ./orders-dotnet
+    image: booknook/orders-dotnet:1.0
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${POSTGRES_DB:-booknook}
+      DB_USER: ${POSTGRES_USER:-booknook}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      CATALOG_URL: http://catalog-java:8080
+      STATS_URL: http://stats-go:8081
+    secrets: [db_password]
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+      catalog-java: { condition: service_healthy }
+      stats-go: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 256m }
+    restart: unless-stopped
+
+  insights-python:
+    build: ./insights-python
+    image: booknook/insights-python:1.0
+    environment:
+      CATALOG_URL: http://catalog-java:8080
+      ORDERS_URL: http://orders-dotnet:5000
+    networks: [backend]
+    depends_on:
+      catalog-java: { condition: service_healthy }
+      orders-dotnet: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 192m }
+    restart: unless-stopped
+
+  stats-go:
+    build: ./stats-go
+    image: booknook/stats-go:1.0
+    environment:
+      REDIS_ADDR: redis:6379
+      RATE_LIMIT: ${RATE_LIMIT:-120}
+    networks: [backend]
+    depends_on:
+      redis: { condition: service_healthy }
+    read_only: true              # nothing in this container may write to its filesystem
+    deploy:
+      resources:
+        limits: { memory: 64m }
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: booknook/frontend:1.0
+    networks: [edge]
+    deploy:
+      resources:
+        limits: { memory: 256m }
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    image: booknook/nginx:1.0
+    ports:
+      - "${NGINX_PORT:-8088}:8080"     # host:container - the ONLY published port
+    networks: [edge, backend]          # the bridge between the two networks
+    depends_on:
+      frontend: { condition: service_healthy }
+      catalog-java: { condition: service_healthy }
+      orders-dotnet: { condition: service_healthy }
+      insights-python: { condition: service_healthy }
+      stats-go: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 64m }
+    restart: unless-stopped

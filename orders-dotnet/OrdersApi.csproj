@@ -1,0 +1,18 @@
+<!-- orders-dotnet: the orders service (.NET 8 minimal API). -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OrdersApi</AssemblyName>
+    <!-- No ICU (culture data) needed: lets the app run on very small base images -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Exact version: the build is the same today and in six months -->
+    <PackageReference Include="Npgsql" Version="8.0.9" />
+  </ItemGroup>
+
+</Project>

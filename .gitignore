@@ -1,0 +1,11 @@
+# secrets and local settings: NEVER commit these
+.env
+secrets/*.txt
+
+# build output and downloaded packages
+node_modules/
+.next/
+target/
+bin/
+obj/
+__pycache__/

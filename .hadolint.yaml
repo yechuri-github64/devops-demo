@@ -1,0 +1,8 @@
+# .hadolint.yaml - rules for the Dockerfile linter (hadolint)
+ignored:
+  # DL3059: "multiple consecutive RUN instructions". We keep some RUN lines separate on
+  # purpose, so each one is its own cached layer (e.g. in catalog-java).
+  - DL3059
+  # DL3002: "last USER should not be root". It fires on the build-only 'check' stage of
+  # nginx/Dockerfile, which needs root. The FINAL stage of that Dockerfile ends with USER 101.
+  - DL3002

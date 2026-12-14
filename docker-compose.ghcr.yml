@@ -1,0 +1,24 @@
+# docker-compose.ghcr.yml - the "override" file used on the server (and in CI checks).
+#
+# Used together with the normal file:
+#   IMAGE_PREFIX=ghcr.io/<owner>/booknook TAG=<commit-sha> \
+#     docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+#
+# For each service we only replace the "image:" line. Everything else (networks, secrets,
+# healthchecks, memory limits...) still comes from docker-compose.yml.
+#   IMAGE_PREFIX  required. Example: ghcr.io/your-github-name/booknook
+#   TAG           optional. Which version to run. Default: latest
+
+services:
+  frontend:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-frontend:${TAG:-latest}
+  catalog-java:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-catalog-java:${TAG:-latest}
+  orders-dotnet:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-orders-dotnet:${TAG:-latest}
+  insights-python:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-insights-python:${TAG:-latest}
+  stats-go:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-stats-go:${TAG:-latest}
+  nginx:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-nginx:${TAG:-latest}

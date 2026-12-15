@@ -1,4 +1,8 @@
 # jobs dont share files each job runs on separate machine 
+# secrets.my_secret ---- ${{ secrets.MY_SECRET }} 
+# env: MY_SECRET: ${{ seecrets.MY_SECRET }}
+# [ -n "$MY_SECRET" ]
+# *** is making 
 name: example
 
 on:
@@ -14,22 +18,19 @@ jobs:
       APP: red
     steps:
       - uses: actions/checkout@v7
-      - name: show what we checkout
+      - name: check that the secret is set 
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
         run: |
-          ls -al
-          echo "i am nika" > build-output.txt
-      - name: show what build contains
-        run: cat build-output.txt
-      - name: show the color
-        run: |
-          echo "shell form: $APP"
-          echo "expression form: ${{ env.APP }}"
-      - name: show the color (step level wins over job level)
-        env: 
-          APP: green
-        run: |
-          echo "shell form: $APP"
-          echo "expression form: ${{ env.APP }}"
+          if [ -n "$MY_SECRET" ]; then
+            echo "MY_SECRET IS SET"
+          else
+            echo "MY_SECRET is empty - chec the name! "
+          fi
+      - name: DEMO only try to print the secret
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
+        run: echo " the secret is $MY_SECRET"
         
   test:
     needs: build

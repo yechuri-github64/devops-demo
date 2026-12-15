@@ -1,4 +1,4 @@
-# many jobs: parallel first and then in order with needs
+# jobs dont share files each job runs on separate machine 
 name: example
 
 on:
@@ -12,7 +12,10 @@ jobs:
       - name: show what we checkout
         run: |
           ls -al
-          exit 1
+          echo "i am nika" > build-output.txt
+      - name: show what build contains
+        run: cat build-output.txt
+        
   test:
     needs: build
     runs-on: ubuntu-latest
@@ -20,6 +23,7 @@ jobs:
       - name: pretent to test
         run: |
           echo "im just tesing"
+          cat build-output.txt || exit 1
   deploy:
     needs: [build, test]
     runs-on: ubuntu-latest

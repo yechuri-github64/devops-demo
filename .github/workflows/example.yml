@@ -14,4 +14,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: show what we checkout
         run: ls -al
+      - name: look around the machine
+        run: |
+          echo " where am i ?  "
+          pwd
+          echo "wha is this folder"
+          ls
+          echo " lets check os verison "
+          cat /etc/os-release
+          echo " lets check more details about os "
+          uname -a
+          
   

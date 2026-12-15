@@ -10,7 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: show what we checkout
-        run: ls -al
+        run: |
+          ls -al
+          exit 1
   test:
     needs: build
     runs-on: ubuntu-latest

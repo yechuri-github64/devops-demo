@@ -4,9 +4,14 @@ name: example
 on:
   push
 
+env:
+  APP: blue
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APP: red
     steps:
       - uses: actions/checkout@v7
       - name: show what we checkout
@@ -15,6 +20,16 @@ jobs:
           echo "i am nika" > build-output.txt
       - name: show what build contains
         run: cat build-output.txt
+      - name: show the color
+        run: |
+          echo "shell form: $APP"
+          echo "expression form: ${{ env.APP }}"
+      - name: show the color (step level wins over job level)
+        env: 
+          APP: green
+        run: |
+          echo "shell form: $APP"
+          echo "expression form: ${{ env.APP }}"
         
   test:
     needs: build

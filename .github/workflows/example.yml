@@ -1,28 +1,26 @@
+# many jobs: parallel first and then in order with needs
 name: example
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+  push
 
 jobs:
-  hello:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: show what we checkout
         run: ls -al
-      - name: look around the machine
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: pretent to test
         run: |
-          echo " where am i ?  "
-          pwd
-          echo "wha is this folder"
-          ls
-          echo " lets check os verison "
-          cat /etc/os-release
-          echo " lets check more details about os "
-          uname -a
-          
-  
+          echo "im just tesing"
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: pretend to deploy
+        run: |
+          echo " dploting to prod"
+          sleep 5

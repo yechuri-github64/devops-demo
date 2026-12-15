@@ -12,12 +12,14 @@ jobs:
       - name: show what we checkout
         run: ls -al
   test:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: pretent to test
         run: |
           echo "im just tesing"
   deploy:
+    needs: [build, test]
     runs-on: ubuntu-latest
     steps:
       - name: pretend to deploy

@@ -33,3 +33,11 @@ jobs:
           python --version
           python -m pip --version 
           which python
+      - name: install dep
+        run: |
+          cd insights-python
+          python -m pip install -r requirements.txt
+          python -m pip install pytest==9.2.0
+
+      - name: show what install
+        run: python -m pip list 

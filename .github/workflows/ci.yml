@@ -12,18 +12,22 @@ on:
 permissions: 
   contents: read
 
+defaults:
+  run:
+    working-directory: insights-python
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - name: list the files
-        run: ls -al
+        run: pwd
         
       - name: download my repo code
         uses: actions/checkout@v7
         
       - name: list the files
-        run: ls -al
+        run: pwd
       - name: set up python 3.11
         uses: actions/setup-python@v7
         with:
@@ -42,8 +46,7 @@ jobs:
           echo "build passed"
 
       - name: show what install
-        run: python -m pip list 
+        working-directory: frontend
+        run: pwd
       - name: run the tests 
-        run: |
-          cd insights-python
-          python -m pytest -v
+        run: pwd

@@ -20,9 +20,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: list the files
-        run: pwd
-        
       - name: download my repo code
         uses: actions/checkout@v7
         

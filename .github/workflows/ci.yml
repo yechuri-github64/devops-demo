@@ -38,7 +38,7 @@ jobs:
           cd insights-python
           python -m pip install -r requirements.txt
           python -m pip install pytest==9.2.0
-          python -m complieall -q .
+          python -m compileall -q .
           echo "build passed"
 
       - name: show what install

@@ -1,7 +1,5 @@
-# uses use a ready made action
-#actions/checkout@v7 owner/name@verison 
-# permissions sets what the workflow automatic token is allowed to do 
-# contents: read
+#actions/setup-python@v7
+#with 
 name: CI
 
 on:
@@ -26,3 +24,12 @@ jobs:
         
       - name: list the files
         run: ls -al
+      - name: set up python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: which python do we have?
+        run: |
+          python --version
+          python -m pip --version 
+          which python

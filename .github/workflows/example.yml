@@ -6,7 +6,8 @@
 name: example
 
 on:
-  push
+  push:
+  workflow_dispatch:
 
 env:
   APP: blue
@@ -14,37 +15,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      APP: red
     steps:
-      - uses: actions/checkout@v7
-      - name: check that the secret is set 
-        env:
-          MY_SECRET: ${{ secrets.MY_SECRET }}
-        run: |
-          if [ -n "$MY_SECRET" ]; then
-            echo "MY_SECRET IS SET"
-          else
-            echo "MY_SECRET is empty - chec the name! "
-          fi
-      - name: DEMO only try to print the secret
-        env:
-          MY_SECRET: ${{ secrets.MY_SECRET }}
-        run: echo " the secret is $MY_SECRET"
-        
-  test:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: pretent to test
-        run: |
-          echo "im just tesing"
-          cat build-output.txt || exit 1
-  deploy:
-    needs: [build, test]
-    runs-on: ubuntu-latest
-    steps:
-      - name: pretend to deploy
-        run: |
-          echo " dploting to prod"
-          sleep 5
+      - name: say who started this run
+        run: echo " trigger event - ${{ github.event_name }}"
+      

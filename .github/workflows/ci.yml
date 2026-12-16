@@ -36,7 +36,6 @@ jobs:
           which python
       - name: install dep
         run: |
-          cd insights-python
           python -m pip install -r requirements.txt
           python -m pip install pytest==9.2.0
           python -m compileall -q .

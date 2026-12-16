@@ -1,3 +1,7 @@
+# uses use a ready made action
+#actions/checkout@v7 owner/name@verison 
+# permissions sets what the workflow automatic token is allowed to do 
+# contents: read
 name: CI
 
 on:
@@ -7,11 +11,18 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions: 
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: where am i
-        run: pwd
+      - name: list the files
+        run: ls -al
+        
+      - name: download my repo code
+        uses: actions/checkout@v7
+        
       - name: list the files
         run: ls -al

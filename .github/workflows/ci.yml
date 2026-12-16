@@ -46,3 +46,12 @@ jobs:
         run: pwd
       - name: run the tests 
         run: pwd
+      - name: run the tests and write a report
+        run: python -m pytest -v --junitxml=test-report.xml
+      - name: upload the test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: insights-test-report 
+          path: insights-python/test-report.xml
+          if-no-files-found: error

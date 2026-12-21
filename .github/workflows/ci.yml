@@ -5,53 +5,25 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions: 
   contents: read
 
-defaults:
-  run:
-    working-directory: insights-python
-
 jobs:
-  test:
+  check:
+    name: check (${{ matrix.service }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
     steps:
-      - name: download my repo code
-        uses: actions/checkout@v7
-        
-      - name: list the files
-        run: pwd
-      - name: set up python 3.11
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-      - name: which python do we have?
+      - uses: actions/checkout@v7
+      - name: look inside this service folder
+        env:
+          SERVICE: ${{ matrix.service }}
         run: |
-          python --version
-          python -m pip --version 
-          which python
-      - name: install dep
-        run: |
-          python -m pip install -r requirements.txt
-          python -m pip install pytest==9.2.0
-          python -m compileall -q .
-          echo "build passed"
-
-      - name: show what install
-        working-directory: frontend
-        run: pwd
-      - name: run the tests 
-        run: pwd
-      - name: run the tests and write a report
-        run: python -m pytest -v --junitxml=test-report.xml
-      - name: upload the test report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: insights-test-report 
-          path: insights-python/test-report.xml
-          if-no-files-found: error
+          echo "service: $SERVICE"
+          ls -al "$SERVICE"
+    

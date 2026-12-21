@@ -1,5 +1,4 @@
-#actions/setup-python@v7
-#with 
+#linter --- hadolint DL docker lint plus a number like DL3007 
 name: CI
 
 on:
@@ -14,15 +13,12 @@ jobs:
   check:
     name: check (${{ matrix.service }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
-        service: [frontend2, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
+        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
     steps:
       - uses: actions/checkout@v7
-      - name: look inside this service folder
-        env:
-          SERVICE: ${{ matrix.service }}
-        run: |
-          echo "service: $SERVICE"
-          ls -al "$SERVICE"
-    
+      - uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: ${{ matrix.service }}/Dockerfile 

@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
     steps:

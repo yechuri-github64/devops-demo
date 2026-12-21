@@ -15,9 +15,8 @@ jobs:
     name: check (${{ matrix.service }})
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
-        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
+        service: [frontend2, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
     steps:
       - uses: actions/checkout@v7
       - name: look inside this service folder

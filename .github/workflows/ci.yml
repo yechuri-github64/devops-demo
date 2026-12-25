@@ -43,5 +43,12 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: show the image we just built
         run: docker image ls "$IMAGE"
+      - name: scan the image with trivy
+        uses: qauasecuirty/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
           
         

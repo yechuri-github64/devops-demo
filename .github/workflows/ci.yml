@@ -27,7 +27,7 @@ jobs:
         env:
           SERVICE: ${{ matrix.service }}
         run: |
-          owner="${GITHUB_REPOSITIORY_OWNER,,}"
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "IMAGE=ghcr.io/$owner/task-$SERVICE" >> "$GITHUB_ENV"
       - name: use it in next 
         run: |

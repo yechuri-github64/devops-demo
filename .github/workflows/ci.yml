@@ -39,6 +39,8 @@ jobs:
           push: false
           load: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: show the image we just built
         run: docker image ls "$IMAGE"
           

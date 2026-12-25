@@ -1,4 +1,4 @@
-# BookNook - polyglot Docker lab (TEACHER SOLUTION v2)
+# BookNook - polyglot Docker lab (TEACHER SOLUTION )
 
 Tested solution. Part 1 (class): plain `docker` commands. Part 2 (after the Compose class): `docker-compose.yml`.
 Full explanations, real sizes and real outputs: `booknook-docker-lab-answer-key-v2.pdf`.

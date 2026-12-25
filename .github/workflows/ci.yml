@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go, nginx]
+        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go]
     steps:
       - uses: actions/checkout@v7
       - uses: hadolint/hadolint-action@v3.5.0

@@ -23,3 +23,10 @@ jobs:
       - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: ${{ matrix.service }}/Dockerfile 
+      - name: docker image build 
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          owner="${GITHUB_REPOSITIORY_OWNER,,}"
+          echo "IMAGE=ghcr.io/$owner/task-$SERVICE" >> "$GITHUB_ENV"
+          echo "$GITHUB_ENV"

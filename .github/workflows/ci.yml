@@ -40,6 +40,6 @@ jobs:
           load: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
       - name: show the image we just built
-        run: docker images ls "$IMAGE"
+        run: docker image ls "$IMAGE"
           
         

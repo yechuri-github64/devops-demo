@@ -29,8 +29,17 @@ jobs:
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "IMAGE=ghcr.io/$owner/task-$SERVICE" >> "$GITHUB_ENV"
-      - name: use it in next 
-        run: |
-          echo "the image name is $IMAGE"
-          cat "$GITHUB_ENV"
+      - name: set up docker buildx
+        uses: docker/setup-buildx-action@v4
+        
+      - name: build the image ( wshtout push )
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.service }}
+          push: false
+          load: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+      - name: show the image we just built
+        run: docker images ls "$IMAGE"
+          
         

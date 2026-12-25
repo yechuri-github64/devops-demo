@@ -29,4 +29,8 @@ jobs:
         run: |
           owner="${GITHUB_REPOSITIORY_OWNER,,}"
           echo "IMAGE=ghcr.io/$owner/task-$SERVICE" >> "$GITHUB_ENV"
-          echo "$GITHUB_ENV"
+      - name: use it in next 
+        run: |
+          echo "the image name is $IMAGE"
+          cat "$GITHUB_ENV"
+        

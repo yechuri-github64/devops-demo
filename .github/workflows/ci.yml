@@ -1,4 +1,4 @@
-#linter --- hadolint DL docker lint plus a number like DL3007 
+# linter --- hadolint DL docker lint plus a number like DL3007
 name: CI
 
 on:
@@ -6,11 +6,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions: 
+permissions:
   contents: read
 
 jobs:
-  check:
+  hadolint:
     name: check (${{ matrix.service }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -22,17 +22,51 @@ jobs:
       - uses: actions/checkout@v7
       - uses: hadolint/hadolint-action@v3.5.0
         with:
-          dockerfile: ${{ matrix.service }}/Dockerfile 
-      - name: docker image build 
+          dockerfile: ${{ matrix.service }}/Dockerfile
+
+  meta:
+    name: work out the short id
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      short: ${{ steps.vars.outputs.short }}
+    steps:
+      - id: vars
+        run: echo "short=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        
+  build:
+    name: build (${{ matrix.service }})
+    needs: [hadolint, meta]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [frontend, catalog-java, orders-dotnet, insights-python, stats-go]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: work out the image name must be lower
         env:
           SERVICE: ${{ matrix.service }}
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "IMAGE=ghcr.io/$owner/task-$SERVICE" >> "$GITHUB_ENV"
-      - name: set up docker buildx
-        uses: docker/setup-buildx-action@v4
-        
-      - name: build the image ( wshtout push )
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: log in to ghcr
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build the image (without push)
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.service }}
@@ -41,14 +75,51 @@ jobs:
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
-      - name: show the image we just built
-        run: docker image ls "$IMAGE"
-      - name: scan the image with trivy
+
+      - name: show the image with trivy (report only)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '0'
-          
-        
+
+      - name: push the image (main branch only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+
+      - name: write a small info file
+        env:
+          SHORT: ${{ needs.meta.outputs.short }}
+        run: echo "$IMAGE:$GITHUB_SHA (short id $SHORT)" > image-info.txt
+
+      - name: keep the info file as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: image-info-${{ matrix.service }}
+          path: image-info.txt
+          retention-days: 5
+          if-no-files-found: error
+
+  summary:
+    name: image-summary
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-info-*
+          merge-multiple: true
+          path: info
+      - name: show every image of this run
+        run: cat info/*.txt

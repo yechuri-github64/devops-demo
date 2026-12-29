@@ -3,9 +3,9 @@ name: python
 on:
   workflow_dispatch:
 
-permissions: 
+permissions:
   contents: read
-  
+
 defaults:
   run:
     working-directory: insights-python
@@ -16,14 +16,26 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: set up python 3.11 with cache
-        uses: actions/setup-python@v7
+
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: insights-python/requirements.txt
+
+      - name: cache the pip download
+        id: pipcache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('insights-python/requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: hit or miss?
+        env:
+          HIT: ${{ steps.pipcache.outputs.cache-hit }}
+        run: echo "cache-hit is [$HIT]"
+
       - name: install dep
         run: |
           python -m pip install -r requirements.txt
           python -m pip install pytest==9.2.0
-        
